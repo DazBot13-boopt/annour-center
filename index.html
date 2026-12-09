@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AN-NOUR CENTER — Yaourts & jus naturels à Cotonou</title>
+<meta name="description" content="Yaourts artisanaux et jus naturels frais, faits maison à Cotonou. Yaourt nature, baobab, vanille, chocolat, fraise — jus de bissap, tamarin, orange, ananas, menthe. Commandez sur WhatsApp.">
+<link rel="icon" href="favicon-src.jpg">
+<style>
+  :root {
+    --green: #1d6b3c;
+    --green-dark: #14522d;
+    --cream: #fdf8ee;
+    --gold: #e8a820;
+    --ink: #26221a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: var(--cream);
+    color: var(--ink);
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
+  }
+  .brand { font-size: 1.25rem; font-weight: bold; letter-spacing: .06em; color: var(--gold); }
+  .brand small { display: block; font-size: .62rem; color: #fff; font-weight: normal; letter-spacing: .12em; }
+  header a.cta {
+    background: #25d366;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: bold;
+    font-family: system-ui, sans-serif;
+  }
+  .hero {
+    background: linear-gradient(rgba(20,82,45,.82), rgba(20,82,45,.82)), url('img-yaourt.jpg') center/cover;
+    color: #fff;
+    text-align: center;
+    padding: 70px 20px 60px;
+  }
+  .hero h1 { font-size: clamp(1.7rem, 5vw, 2.8rem); color: var(--gold); text-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .hero p { margin: 14px auto 24px; max-width: 480px; font-size: 1.05rem; line-height: 1.5; }
+  .hero a {
+    background: var(--gold);
+    color: var(--green-dark);
+    padding: 13px 28px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 1rem;
+    display: inline-block;
+    font-family: system-ui, sans-serif;
+  }
+  section { max-width: 1000px; margin: 0 auto; padding: 36px 16px; }
+  h2 {
+    text-align: center;
+    color: var(--green-dark);
+    font-size: 1.6rem;
+    margin-bottom: 4px;
+  }
+  .subtitle { text-align: center; color: #777; font-size: .9rem; margin-bottom: 26px; font-style: italic; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+  }
+  .card img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .card .body { padding: 12px; flex: 1; display: flex; flex-direction: column; }
+  .card h3 { font-size: .98rem; color: var(--ink); }
+  .card .desc { font-size: .78rem; color: #888; margin-top: 2px; flex: 1; }
+  .card .price { color: var(--green); font-weight: bold; font-size: 1.05rem; margin: 8px 0; font-family: system-ui, sans-serif; }
+  .card a.order {
+    background: var(--green);
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+    padding: 9px;
+    border-radius: 8px;
+    font-size: .83rem;
+    font-weight: bold;
+    font-family: system-ui, sans-serif;
+  }
+  .card a.order:hover { background: var(--green-dark); }
+  .info {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    max-width: 620px;
+    margin: 0 auto;
+  }
+  .info h3 { color: var(--green-dark); margin-bottom: 10px; }
+  .info ul { list-style: none; }
+  .info li { padding: 6px 0 6px 26px; position: relative; font-size: .95rem; }
+  .info li::before { content: "✓"; position: absolute; left: 0; color: var(--gold); font-weight: bold; }
+  footer {
+    background: var(--green-dark);
+    color: #cfe4d6;
+    text-align: center;
+    padding: 26px 16px;
+    font-size: .85rem;
+    margin-top: 30px;
+  }
+  footer a { color: var(--gold); text-decoration: none; }
+  .wa-float {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #25d366;
+    color: #fff;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,.3);
+    text-decoration: none;
+    z-index: 20;
+  }
+  .wa-float svg { width: 32px; height: 32px; fill: #fff; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">AN-NOUR CENTER<small>YAOURTS & JUS NATURELS</small></div>
+  <a class="cta" href="https://wa.me/22997947067?text=Bonjour%20AN-NOUR%20CENTER%2C%20je%20voudrais%20passer%20une%20commande." target="_blank" rel="noopener">Commander</a>
+</header>
+
+<div class="hero">
+  <h1>Le goût du frais, fait maison</h1>
+  <p>Yaourts artisanaux onctueux et jus naturels pressés chaque jour à Cotonou. Commandez sur WhatsApp, on vous livre.</p>
+  <a href="https://wa.me/22997947067?text=Bonjour%20AN-NOUR%20CENTER%2C%20je%20voudrais%20passer%20une%20commande." target="_blank" rel="noopener">Commander sur WhatsApp</a>
+</div>
+
+<section id="yaourts">
+  <h2>Nos Yaourts</h2>
+  <p class="subtitle">Préparés chaque jour avec du lait frais</p>
+  <div class="grid" id="yaourts-grid"></div>
+</section>
+
+<section id="jus">
+  <h2>Nos Jus Naturels</h2>
+  <p class="subtitle">Fruits frais, sans conserveur</p>
+  <div class="grid" id="jus-grid"></div>
+</section>
+
+<section>
+  <div class="info">
+    <h3>Comment commander ?</h3>
+    <ul>
+      <li>Cliquez sur « Commander » sous un produit — WhatsApp s'ouvre avec le message prêt</li>
+      <li>Indiquez vos quantités et votre quartier, on confirme tout de suite</li>
+      <li>Livraison rapide partout à Cotonou</li>
+      <li>Paiement à la livraison ou par Mobile Money</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p><strong>AN-NOUR CENTER</strong> — Yaourts & jus naturels — Cotonou, Bénin</p>
+  <p style="margin-top:6px">Commandes : <a href="https://wa.me/22997947067" target="_blank" rel="noopener">+229 97 94 70 67</a> (WhatsApp)</p>
+</footer>
+
+<a class="wa-float" href="https://wa.me/22997947067?text=Bonjour%20AN-NOUR%20CENTER%2C%20je%20voudrais%20passer%20une%20commande." target="_blank" rel="noopener" aria-label="Commander sur WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 2.9C8.8 2.9 2.9 8.7 2.9 16c0 2.3.6 4.6 1.8 6.5L2.8 29l6.7-1.8c1.9 1 4.1 1.6 6.4 1.6 7.2 0 13.1-5.9 13.1-13.1S23.2 2.9 16 2.9zm0 24c-2 0-4-.5-5.7-1.6l-.4-.2-4 1 1.1-3.9-.3-.4c-1.2-1.8-1.8-3.9-1.8-6 0-6.1 5-11 11.1-11s11.1 5 11.1 11.1-5 11-11.1 11zm6.1-8.2c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.7.2-.2.3-.8 1.1-1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2.1-.4 0-.6-.1-.2-.7-1.8-1-2.4-.3-.6-.5-.6-.7-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.5 5.5 4.9.8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.1-.3-.2-.7-.4z"/></svg>
+</a>
+
+<script>
+const WA = "22997947067";
+function waLink(product) {
+  const text = encodeURIComponent(`Bonjour AN-NOUR CENTER, je voudrais commander : ${product}`);
+  return `https://wa.me/${WA}?text=${text}`;
+}
+const yaourts = [
+  { name: "Yaourt nature — petit pot", price: "300 F", img: "img-yaourt.jpg", desc: "Onctueux et doux, le classique" },
+  { name: "Yaourt nature — grand pot", price: "800 F", img: "img-yaourt.jpg", desc: "Le format famille" },
+  { name: "Yaourt baobab", price: "500 F", img: "img-baobab.jpg", desc: "La spécialité, riche en vitamines" },
+  { name: "Yaourt vanille", price: "2 300 F", img: "img-parfums.jpg", desc: "Doux parfum de vanille" },
+  { name: "Yaourt chocolat", price: "2 300 F", img: "img-parfums.jpg", desc: "Pour les gourmands" },
+  { name: "Yaourt fraise", price: "2 500 F", img: "img-parfums.jpg", desc: "Aux vrais fruits" },
+];
+const jus = [
+  { name: "Jus de bissap", price: "150 F", img: "img-jus-rouges.jpg", desc: "Hibiscus frais, désaltérant" },
+  { name: "Jus d'ananas — petit", price: "150 F", img: "img-jus-frais.jpg", desc: "Ananas frais pressé" },
+  { name: "Jus de tamarin", price: "200 F", img: "img-jus-rouges.jpg", desc: "Acidulé et vivifiant" },
+  { name: "Jus de menthe", price: "350 F", img: "img-jus-frais.jpg", desc: "Fraîcheur intense" },
+  { name: "Jus d'orange", price: "350 F", img: "img-jus-frais.jpg", desc: "100% pur jus pressé" },
+  { name: "Jus d'ananas — grand", price: "350 F", img: "img-jus-frais.jpg", desc: "Grand format, plus de plaisir" },
+];
+function cardHTML(p) {
+  return `<div class="card">
+    <img src="${p.img}" alt="${p.name}" loading="lazy">
+    <div class="body">
+      <h3>${p.name}</h3>
+      <p class="desc">${p.desc}</p>
+      <p class="price">${p.price}</p>
+      <a class="order" href="${waLink(p.name)}" target="_blank" rel="noopener">Commander</a>
+    </div>
+  </div>`;
+}
+document.getElementById("yaourts-grid").innerHTML = yaourts.map(cardHTML).join("");
+document.getElementById("jus-grid").innerHTML = jus.map(cardHTML).join("");
+</script>
+
+</body>
+</html>

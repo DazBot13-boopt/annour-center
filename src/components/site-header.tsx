@@ -27,6 +27,9 @@ export function SiteHeader() {
           <a href="/#informatique" className="text-foreground/75 hover:text-brand">
             Informatique
           </a>
+          <Link href="/assistance" className="text-foreground/75 hover:text-brand">
+            Assistance
+          </Link>
           <a href="/#contact" className="text-foreground/75 hover:text-brand">
             Contact
           </a>

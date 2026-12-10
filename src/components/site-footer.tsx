@@ -2,7 +2,7 @@ import { whatsappLink } from "@/lib/format";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-brand/10 bg-brand-deep text-white">
+    <footer className="border-t border-brand/10 bg-slate-900 text-white">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
         <div>
           <p className="text-lg font-bold">AN-NOUR CENTER</p>

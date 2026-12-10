@@ -65,3 +65,17 @@ model OrderItem {
 
   @@map("order_items")
 }
+
+model Ticket {
+  id            String   @id @default(cuid())
+  name          String
+  phone         String
+  category      String?
+  description   String
+  screenshot    String?
+  screenshotMime String?
+  status        String   @default("OUVERT")
+  createdAt     DateTime @default(now())
+
+  @@map("tickets")
+}

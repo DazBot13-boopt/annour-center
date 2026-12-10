@@ -20,7 +20,7 @@ function ProductCard({
   image: string | null;
 }) {
   return (
-    <div className="group overflow-hidden rounded-2xl border border-brand/10 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+    <div className="tilt-card group overflow-hidden rounded-2xl border border-brand/10 bg-white shadow-sm">
       {image && (
         <div className="aspect-[4/3] overflow-hidden bg-brand/5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -107,9 +107,9 @@ export default async function HomePage() {
       <SiteHeader />
 
       {/* HERO */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-brand-deep via-brand to-emerald-500 text-white">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+      <section className="animated-gradient relative overflow-hidden text-white">
+        <div className="blob-drift pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent/25 blur-3xl" />
+        <div className="blob-drift-2 pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-fuchsia-400/20 blur-3xl" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
           <div>
             <p className="fade-up inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest">
@@ -139,7 +139,7 @@ export default async function HomePage() {
             </div>
           </div>
           <div className="fade-up fade-up-2 relative hidden md:block">
-            <div className="overflow-hidden rounded-3xl border-4 border-white/20 shadow-2xl">
+            <div className="float-soft overflow-hidden rounded-3xl border-4 border-white/20 shadow-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/img/img-yaourt.jpg"
@@ -208,7 +208,7 @@ export default async function HomePage() {
           {IT_SERVICES.map((s) => (
             <div
               key={s.title}
-              className="rounded-2xl border border-brand/10 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              className="tilt-card rounded-2xl border border-brand/10 bg-white p-5 shadow-sm"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <svg
@@ -237,6 +237,50 @@ export default async function HomePage() {
           >
             +229 97 94 70 67
           </a>
+        </div>
+      </section>
+
+
+      {/* ASSISTANCE */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-brand-deep text-white">
+        <div className="blob-drift pointer-events-none absolute -right-20 top-0 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-16 md:grid-cols-2">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-widest text-accent">
+              Assistance informatique
+            </p>
+            <h2 className="mt-1 text-3xl font-extrabold">
+              Un problème avec votre PC ? On vous rappelle.
+            </h2>
+            <p className="mt-3 text-white/75">
+              Écran bleu, PC lent, virus, réseau capricieux ? Créez un ticket
+              en 1 minute, joignez une capture d&apos;écran — un technicien
+              vous rappelle directement sur WhatsApp.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/assistance"
+                className="rounded-full bg-accent px-6 py-3 font-bold text-slate-900 shadow-lg transition hover:brightness-105"
+              >
+                Créer un ticket
+              </Link>
+            </div>
+          </div>
+          <div className="grid gap-3">
+            {[
+              { icon: "📸", text: "Capture d'écran du problème" },
+              { icon: "🎫", text: "Ticket créé en 1 minute" },
+              { icon: "📞", text: "Rappel WhatsApp par un technicien" },
+            ].map((f, i) => (
+              <div
+                key={f.text}
+                className={`fade-up fade-up-${i + 1} flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur`}
+              >
+                <span className="text-2xl">{f.icon}</span>
+                <span className="font-medium">{f.text}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -293,7 +337,7 @@ export default async function HomePage() {
       <a
         href={whatsappLink("Bonjour AN-NOUR CENTER, je voudrais passer une commande.")}
         aria-label="Commander sur WhatsApp"
-        className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-xl transition hover:scale-110"
+        className="pulse-ring fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-xl transition hover:scale-110"
       >
         <svg className="h-7 w-7 fill-white" viewBox="0 0 24 24">
           <path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.12-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 01-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 019.88 9.89c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0012.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.68 1.44c6.56 0 11.9-5.33 11.9-11.9 0-3.18-1.24-6.16-3.48-8.4" />

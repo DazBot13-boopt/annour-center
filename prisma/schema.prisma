@@ -1,0 +1,67 @@
+// AN-NOUR CENTER — schema Prisma
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Category {
+  YAOURT
+  JUS
+  SERVICE
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("admin_users")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Int?
+  unit        String?
+  category    Category
+  image       String?
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("products")
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  customerName String
+  phone        String
+  note         String?
+  total        Int
+  status       String      @default("NOUVELLE")
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String  @id @default(cuid())
+  order    Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId  String
+  name     String
+  price    Int
+  quantity Int
+
+  @@map("order_items")
+}

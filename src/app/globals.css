@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7faf7;
+  --foreground: #14201a;
+  --color-emerald-brand: #0d7a4f;
+  --color-emerald-deep: #065c3a;
+  --color-amber-brand: #f5a623;
+  --color-cream: #fffdf7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--color-emerald-brand);
+  --color-brand-deep: var(--color-emerald-deep);
+  --color-accent: var(--color-amber-brand);
+  --color-cream: var(--color-cream);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.fade-up-1 { animation-delay: 0.08s; }
+.fade-up-2 { animation-delay: 0.16s; }
+.fade-up-3 { animation-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .fade-up-1, .fade-up-2, .fade-up-3 { animation: none; }
+}

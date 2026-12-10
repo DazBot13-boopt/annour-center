@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { createTicketAction } from "./actions";
 
 const CATEGORIES = [
@@ -15,6 +15,31 @@ const CATEGORIES = [
 export function TicketForm() {
   const [state, action, pending] = useActionState(createTicketAction, undefined);
   const [fileName, setFileName] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Compresse la capture côté client (max 1280px, JPEG 80%) pour rester
+  // léger : une capture de téléphone fait souvent 3-8 Mo sinon.
+  async function compressImage(file: File) {
+    if (!file.type.startsWith("image/")) return;
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.8),
+    );
+    if (!blob || !fileInputRef.current) return;
+    const compressed = new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", {
+      type: "image/jpeg",
+    });
+    const dt = new DataTransfer();
+    dt.items.add(compressed);
+    fileInputRef.current.files = dt.files;
+  }
 
   if (state?.success) {
     return (
@@ -112,7 +137,12 @@ export function TicketForm() {
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
             className="sr-only"
-            onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)}
+            ref={fileInputRef}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              setFileName(file?.name ?? null);
+              if (file) compressImage(file);
+            }}
           />
         </div>
         {state?.errors?.screenshot && <p className="mt-1 text-sm text-red-600">{state.errors.screenshot[0]}</p>}

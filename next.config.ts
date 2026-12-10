@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
   // Standalone output: the Docker image only needs .next/standalone, not
   // the full node_modules tree.
   output: "standalone",
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "8mb",
+    },
+  },
   // Cache Components (PPR) is intentionally left off for this foundational
   // phase: it forces every session/cookie read behind a Suspense boundary,
   // which adds real complexity for little benefit before the app has any

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { listProducts, productImageSrc, type ProductRecord } from "@/lib/catalog";
+import { listProducts, productDisplaySrc, type ProductRecord } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ function pad(n: number) {
 }
 
 function ProductEntry({ product, index }: { product: ProductRecord; index: number }) {
-  const image = productImageSrc(product.image);
+  const image = productDisplaySrc(product);
   return (
     <article className="product-card group">
       <Link href={`/commander?productId=${encodeURIComponent(product.id)}`} className="block">

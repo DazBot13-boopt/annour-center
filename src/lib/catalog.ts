@@ -14,13 +14,15 @@ export type ProductRecord = {
   sortOrder: number;
   createdAt: Date;
   updatedAt: Date;
+  hasUploadedImage?: boolean;
 };
 
 type ProductRow = ProductRecord;
 
 const PRODUCT_COLUMNS = `
   id, name, description, price, unit, category, image, active,
-  sort_order AS "sortOrder", created_at AS "createdAt", updated_at AS "updatedAt"
+  sort_order AS "sortOrder", created_at AS "createdAt", updated_at AS "updatedAt",
+  (image_data IS NOT NULL) AS "hasUploadedImage"
 `;
 
 const LOCAL_PRODUCT_IMAGES = new Set([
@@ -33,6 +35,13 @@ const LOCAL_PRODUCT_IMAGES = new Set([
 
 export function productImageSrc(image: string | null): string | null {
   return image && LOCAL_PRODUCT_IMAGES.has(image) ? `/img/${image}` : null;
+}
+
+// Image d'un produit : priorité au fichier téléversé depuis l'admin,
+// sinon une des illustrations locales du catalogue.
+export function productDisplaySrc(product: { id: string; image: string | null; hasUploadedImage?: boolean }): string | null {
+  if (product.hasUploadedImage) return `/img/produit/${product.id}`;
+  return productImageSrc(product.image);
 }
 
 export async function listProducts(options: {

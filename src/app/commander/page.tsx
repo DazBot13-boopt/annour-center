@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { listProducts } from "@/lib/catalog";
+import { hasMomoQr } from "@/lib/settings";
 import { OrderForm } from "@/app/commander/order-form";
 
 export const dynamic = "force-dynamic";
@@ -11,9 +12,10 @@ export default async function CommanderPage({
 }: {
   searchParams: Promise<{ productId?: string }>;
 }) {
-  const [{ productId }, products] = await Promise.all([
+  const [{ productId }, products, momoQr] = await Promise.all([
     searchParams,
     listProducts({ activeOnly: true, orderableOnly: true }),
+    hasMomoQr(),
   ]);
 
   return (
@@ -35,7 +37,7 @@ export default async function CommanderPage({
             </p>
           </div>
           <div className="mt-10">
-            <OrderForm products={products} initialProductId={productId} />
+            <OrderForm products={products} initialProductId={productId} momoQr={momoQr} />
           </div>
         </div>
       </main>

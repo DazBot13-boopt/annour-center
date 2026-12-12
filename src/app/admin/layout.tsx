@@ -7,6 +7,7 @@ const links = [
   ["Commandes", "/admin"],
   ["Produits", "/admin/produits"],
   ["Assistance", "/admin/tickets"],
+  ["Paramètres", "/admin/parametres"],
 ] as const;
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {

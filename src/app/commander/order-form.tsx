@@ -84,9 +84,11 @@ function ProductGroup({ title, numeral, items, quantities, onQuantityChange }: P
 export function OrderForm({
   products,
   initialProductId,
+  momoQr = false,
 }: {
   products: OrderFormProduct[];
   initialProductId?: string;
+  momoQr?: boolean;
 }) {
   const [state, action, pending] = useActionState(createOrderAction, undefined);
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
@@ -126,6 +128,16 @@ export function OrderForm({
         >
           Confirmer sur WhatsApp <span aria-hidden="true" className="not-italic">→</span>
         </a>
+        {momoQr && (
+          <div className="mx-auto mt-8 max-w-xs border border-line bg-white p-5">
+            <p className="font-serif text-base font-semibold text-brand-deep">Payer par Mobile Money</p>
+            <p className="mt-1 text-xs leading-5 text-muted">
+              Scannez ce code avec votre application MoMo pour régler la commande, puis confirmez sur WhatsApp.
+            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/momo-qr" alt="Code QR de paiement Mobile Money" className="mx-auto mt-3 w-full" />
+          </div>
+        )}
         <p className="mt-6">
           <Link href="/commander" className="font-serif italic text-brand underline underline-offset-4 hover:text-accent">
             Passer une autre commande

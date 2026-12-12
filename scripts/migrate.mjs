@@ -93,6 +93,20 @@ async function applySchema() {
     for (const statement of statements) await pool.query(statement);
     await pool.query("INSERT INTO schema_migrations (version) VALUES ($1)", [version]);
   }
+
+  const v2 = "2026-12-12-002-images-settings";
+  const applied2 = await pool.query("SELECT version FROM schema_migrations WHERE version = $1", [v2]);
+  if (applied2.rows.length === 0) {
+    await pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS image_data TEXT NULL");
+    await pool.query("ALTER TABLE products ADD COLUMN IF NOT EXISTS image_mime VARCHAR(40) NULL");
+    await pool.query(`CREATE TABLE IF NOT EXISTS settings (
+      key VARCHAR(60) NOT NULL PRIMARY KEY,
+      value TEXT NULL,
+      mime VARCHAR(40) NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`);
+    await pool.query("INSERT INTO schema_migrations (version) VALUES ($1)", [v2]);
+  }
 }
 
 async function seedCatalog() {

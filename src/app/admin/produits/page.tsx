@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { requireAdmin } from "@/lib/auth";
-import { listProducts, productImageSrc } from "@/lib/catalog";
+import { listProducts, productDisplaySrc } from "@/lib/catalog";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "@/lib/domain";
 import { formatPrice } from "@/lib/format";
-import { upsertProductAction, toggleProductAction } from "@/app/admin/produits/actions";
+import { upsertProductAction, toggleProductAction, removeProductImageAction } from "@/app/admin/produits/actions";
 
 const images = ["", "img-yaourt.jpg", "img-baobab.jpg", "img-parfums.jpg", "img-jus-frais.jpg", "img-jus-rouges.jpg"] as const;
 const imageNames: Record<(typeof images)[number], string> = { "": "Aucune image", "img-yaourt.jpg": "Yaourt maison", "img-baobab.jpg": "Baobab", "img-parfums.jpg": "Parfums", "img-jus-frais.jpg": "Jus frais", "img-jus-rouges.jpg": "Jus rouges" };
@@ -30,6 +30,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <div><label htmlFor="price" className="text-sm font-semibold">Prix (F CFA)</label><input id="price" name="price" type="number" min="0" step="1" defaultValue={editing?.price ?? ""} className={fieldClass} /></div>
           <div><label htmlFor="unit" className="text-sm font-semibold">Unité (facultative)</label><input id="unit" name="unit" maxLength={30} defaultValue={editing?.unit ?? ""} className={fieldClass} /></div>
           <div><label htmlFor="image" className="text-sm font-semibold">Image</label><select id="image" name="image" defaultValue={editing?.image ?? ""} className={fieldClass}>{images.map((image) => <option key={image || "none"} value={image}>{imageNames[image]}</option>)}</select></div>
+          <div><label htmlFor="imageFile" className="text-sm font-semibold">Ou téléverser une photo</label><input id="imageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif" className={fieldClass} /><p className="mt-1 text-xs text-muted">JPG, PNG ou WebP — 2 Mo maximum. La photo téléversée remplace l’illustration.</p></div>
           <div><label htmlFor="sortOrder" className="text-sm font-semibold">Ordre d’affichage</label><input id="sortOrder" name="sortOrder" type="number" min="0" max="999" defaultValue={editing?.sortOrder ?? 0} className={fieldClass} /></div>
           <div className="sm:col-span-2"><label htmlFor="description" className="text-sm font-semibold">Description</label><textarea id="description" name="description" rows={3} maxLength={300} defaultValue={editing?.description ?? ""} className={`${fieldClass} py-3`} /></div>
           <div className="sm:col-span-2"><button type="submit" className="min-h-11 rounded-full bg-brand px-6 text-sm font-bold text-white hover:brightness-110">{editing ? "Enregistrer les modifications" : "Créer le produit"}</button></div>
@@ -37,10 +38,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       </section>
       <h2 className="mb-4 text-xl font-black">Catalogue existant <span className="text-sm font-semibold text-muted">({products.length})</span></h2>
       {products.length === 0 ? <section className="rounded-panel border border-line bg-surface p-8 text-center shadow-soft"><p className="font-semibold">Aucun produit enregistré.</p></section> : <div className="grid gap-4 md:grid-cols-2">{products.map((product) => {
-        const src = productImageSrc(product.image);
+        const src = productDisplaySrc(product);
         return <article key={product.id} className="flex flex-col gap-4 rounded-panel border border-line/70 bg-surface p-4 shadow-soft sm:flex-row sm:items-center">
           {src ? <Image src={src} alt="" width={224} height={192} sizes="(max-width: 640px) 100vw, 112px" className="h-24 w-full rounded-xl object-cover sm:w-28" /> : <div aria-hidden="true" className="flex h-24 w-full items-center justify-center rounded-xl bg-cream text-xs text-muted sm:w-28">Sans image</div>}
-          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{product.name}</h3><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${product.active ? "bg-brand/10 text-brand-deep" : "bg-cream text-muted"}`}>{product.active ? "Actif" : "Inactif"}</span></div><p className="mt-1 text-sm text-muted">{categoryNames[product.category]} · {product.price === null ? "Prix sur demande" : `${formatPrice(product.price)}${product.unit ? ` / ${product.unit}` : ""}`}</p>{product.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{product.description}</p>}<div className="mt-3 flex flex-wrap gap-2"><Link href={`/admin/produits?id=${encodeURIComponent(product.id)}#formulaire`} className="rounded-full border border-line px-4 py-2 text-sm font-bold hover:border-brand">Modifier</Link><form action={toggleProductAction}><input type="hidden" name="id" value={product.id} /><button type="submit" className="rounded-full bg-cream px-4 py-2 text-sm font-bold hover:bg-cream-deep">{product.active ? "Désactiver" : "Réactiver"}</button></form></div></div>
+          <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-black">{product.name}</h3><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${product.active ? "bg-brand/10 text-brand-deep" : "bg-cream text-muted"}`}>{product.active ? "Actif" : "Inactif"}</span></div><p className="mt-1 text-sm text-muted">{categoryNames[product.category]} · {product.price === null ? "Prix sur demande" : `${formatPrice(product.price)}${product.unit ? ` / ${product.unit}` : ""}`}</p>{product.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{product.description}</p>}<div className="mt-3 flex flex-wrap gap-2"><Link href={`/admin/produits?id=${encodeURIComponent(product.id)}#formulaire`} className="rounded-full border border-line px-4 py-2 text-sm font-bold hover:border-brand">Modifier</Link><form action={toggleProductAction}><input type="hidden" name="id" value={product.id} /><button type="submit" className="rounded-full bg-cream px-4 py-2 text-sm font-bold hover:bg-cream-deep">{product.active ? "Désactiver" : "Réactiver"}</button></form>{product.hasUploadedImage && <form action={removeProductImageAction}><input type="hidden" name="id" value={product.id} /><button type="submit" className="rounded-full border border-line px-4 py-2 text-sm font-bold hover:border-red-400">Retirer la photo</button></form>}</div></div>
         </article>;
       })}</div>}
     </main>

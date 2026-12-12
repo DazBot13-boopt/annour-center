@@ -55,6 +55,9 @@ export function SiteFooter() {
           <Link href="/confidentialite" className="transition-colors hover:text-accent">
             Politique de confidentialité
           </Link>
+          <Link href="/cgu" className="transition-colors hover:text-accent">
+            Conditions d’utilisation
+          </Link>
           <p>Fait avec soin, tout près de chez vous</p>
         </div>
       </div>

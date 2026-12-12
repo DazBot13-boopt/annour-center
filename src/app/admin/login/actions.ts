@@ -40,7 +40,7 @@ export async function adminLoginAction(_previous: LoginState, formData: FormData
   }
 
   const admins = await selectRows<AdminRow>(
-    "SELECT id, password_hash AS passwordHash FROM admin_users WHERE email = ? LIMIT 1",
+    "SELECT id, password_hash AS \"passwordHash\" FROM admin_users WHERE email = ? LIMIT 1",
     [email],
   );
   const admin = admins[0];

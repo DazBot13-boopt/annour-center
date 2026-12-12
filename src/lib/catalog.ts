@@ -20,7 +20,7 @@ type ProductRow = ProductRecord;
 
 const PRODUCT_COLUMNS = `
   id, name, description, price, unit, category, image, active,
-  sort_order AS sortOrder, created_at AS createdAt, updated_at AS updatedAt
+  sort_order AS "sortOrder", created_at AS "createdAt", updated_at AS "updatedAt"
 `;
 
 const LOCAL_PRODUCT_IMAGES = new Set([

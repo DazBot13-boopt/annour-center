@@ -1,158 +1,177 @@
 @import "tailwindcss";
 
+/* =========================================================================
+   AN-NOUR CENTER — Système « Éditorial artisanal »
+   Esprit magazine : papier chaud, vert forêt, accent terracotta.
+   Grandes photos, typographie serif, filets fins, beaucoup d'espace.
+   ========================================================================= */
+
 @theme {
-  --color-background: oklch(97.5% 0.015 95);
-  --color-foreground: oklch(23% 0.025 155);
-  --color-cream: oklch(97.5% 0.015 95);
-  --color-cream-deep: oklch(93.8% 0.028 90);
-  --color-surface: oklch(99.4% 0.006 95);
-  --color-brand: oklch(41% 0.12 153);
-  --color-brand-deep: oklch(31% 0.085 153);
-  --color-brand-soft: oklch(91% 0.035 153);
-  --color-accent: oklch(78% 0.155 77);
-  --color-muted: oklch(51% 0.024 153);
-  --color-line: oklch(86% 0.025 146);
-  --font-sans: "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 1.5rem;
-  --radius-panel: 2rem;
-  --shadow-soft: 0 18px 55px -32px oklch(31% 0.085 153 / 35%);
+  /* Surfaces — papier chaud */
+  --color-background: oklch(96.2% 0.013 83);
+  --color-foreground: oklch(23% 0.016 120);
+  --color-cream: oklch(96.2% 0.013 83);
+  --color-cream-deep: oklch(92.2% 0.02 82);
+  --color-surface: oklch(98.6% 0.008 85);
+
+  /* Encre & forêt */
+  --color-brand: oklch(39% 0.072 150);
+  --color-brand-deep: oklch(26% 0.05 151);
+  --color-brand-soft: oklch(91% 0.03 148);
+
+  /* Accent terracotta / ocre */
+  --color-accent: oklch(58% 0.12 50);
+  --color-accent-deep: oklch(46% 0.11 46);
+
+  /* Neutres chauds */
+  --color-muted: oklch(45% 0.02 95);
+  --color-line: oklch(82% 0.022 76);
+
+  /* Typographie — piles locales, aucun chargement réseau */
+  --font-serif: "Hoefler Text", "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Rayons — éditorial : quasi carré */
+  --radius-card: 0.25rem;
+  --radius-panel: 0.4rem;
+
+  --shadow-soft: 0 12px 40px -30px oklch(26% 0.05 151 / 30%);
 }
 
 @layer base {
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
     background: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  a { text-decoration: none; }
+  a { text-decoration: none; color: inherit; }
   button, a { -webkit-tap-highlight-color: transparent; }
+
+  /* Titres en serif éditorial */
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+  }
   h1, h2, h3, p { text-wrap: pretty; }
-  :focus-visible { outline: 3px solid var(--color-accent); outline-offset: 3px; }
-  ::selection { color: var(--color-brand-deep); background: var(--color-accent); }
+  img { display: block; max-width: 100%; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  ::selection { color: var(--color-surface); background: var(--color-accent); }
 }
 
 @layer components {
+  /* Sur-titre numéroté, petites capitales espacées */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+  .kicker::before {
+    width: 2.25rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.5;
+    content: "";
+  }
+  .kicker.kicker-bare::before { display: none; }
+
+  /* Chapô éditorial */
+  .lede {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    line-height: 1.5;
+    letter-spacing: -0.005em;
+  }
+
+  /* Légende de photo : italique serif */
+  .caption {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+
+  /* Lettrine */
+  .dropcap::first-letter {
+    float: left;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 3.6em;
+    line-height: 0.78;
+    padding: 0.05em 0.12em 0 0;
+    color: var(--color-brand);
+  }
+
+  /* Filet fin */
+  .rule { height: 1px; width: 100%; background: var(--color-line); }
+
+  /* Champs de formulaire — éditorial, carrés */
   .field-control {
     display: block;
     width: 100%;
     min-height: 3rem;
     border: 1px solid var(--color-line);
-    border-radius: 0.875rem;
-    background: var(--color-background);
-    padding: 0.75rem 0.9rem;
+    border-radius: 0.3rem;
+    background: var(--color-surface);
+    padding: 0.75rem 0.95rem;
     color: var(--color-foreground);
     font: inherit;
     font-size: 0.9375rem;
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
   }
-  .field-control::placeholder { color: var(--color-muted); opacity: 0.8; }
-  .field-control:focus { border-color: var(--color-brand); background: var(--color-surface); box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 14%, transparent); outline: none; }
+  .field-control::placeholder { color: var(--color-muted); opacity: 0.7; }
+  .field-control:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-brand) 14%, transparent);
+    outline: none;
+  }
   .field-control:disabled { cursor: not-allowed; opacity: 0.6; }
 }
 
+/* ---- Micro-animations d'entrée (sobres) ---- */
 @keyframes rise-in {
   from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: none; }
 }
+.motion-rise { animation: rise-in 700ms cubic-bezier(.22,.75,.3,1) both; }
+.motion-rise-delay { animation: rise-in 700ms 140ms cubic-bezier(.22,.75,.3,1) both; }
 
-.motion-rise { animation: rise-in 650ms cubic-bezier(.2,.75,.25,1) both; }
-.motion-rise-delay { animation: rise-in 650ms 120ms cubic-bezier(.2,.75,.25,1) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-/* Variante de comparaison /3d : profondeur CSS, sans moteur WebGL. */
+/* =========================================================================
+   Élévation éditoriale : presque plate. Filets fins, images qui respirent,
+   zoom doux au survol. (On conserve les noms de classes historiques.)
+   ========================================================================= */
 .depth-page { overflow-x: clip; }
-.depth-page .hero-visual { position: relative; isolation: isolate; perspective: 1200px; transform-style: preserve-3d; }
-.depth-page .hero-visual::before {
-  position: absolute;
-  z-index: 0;
-  inset: 3% 1% -1% 5%;
-  border: 1px solid oklch(100% 0 0 / 70%);
-  border-radius: 2rem;
-  background: linear-gradient(145deg, oklch(99% 0.01 90 / 95%), oklch(83% 0.08 145 / 35%));
-  box-shadow: 0 38px 54px -32px oklch(25% 0.085 153 / 38%);
-  content: "";
-  transform: translate3d(-8px, 12px, -34px) rotateY(8deg) rotateZ(-2.5deg);
-}
-.depth-page .hero-visual > .relative { z-index: 1; transform-style: preserve-3d; }
-.depth-page .hero-photo {
-  transform: perspective(1300px) rotateY(-6deg) rotateX(1.8deg) translateZ(16px);
-  transform-origin: center;
-  transform-style: preserve-3d;
-  box-shadow: 0 26px 44px -24px oklch(24% 0.08 153 / 42%), 0 12px 20px -18px oklch(24% 0.08 153 / 35%);
-  transition: transform 600ms cubic-bezier(.2,.75,.25,1), box-shadow 600ms ease;
-}
-.depth-page .depth-price { transform: translateZ(30px) rotateY(4deg); box-shadow: 0 13px 20px -12px oklch(25% 0.08 153 / 48%); }
-.depth-page .depth-sticker { transform: translateZ(28px); animation: float-depth 5.5s ease-in-out infinite; }
-.depth-page .hero-photo::after {
-  position: absolute;
-  inset: 0;
-  border: 1px solid oklch(100% 0 0 / 30%);
-  border-radius: inherit;
-  content: "";
-  pointer-events: none;
-}
+
+.depth-page .hero-photo,
 .depth-page .product-card,
 .depth-page .service-card,
 .depth-page .assistance-card,
-.depth-page .order-card {
-  transform-style: preserve-3d;
-  transition: transform 450ms cubic-bezier(.2,.75,.25,1), box-shadow 450ms ease;
-}
-.depth-page .product-card {
-  box-shadow: 0 20px 36px -26px oklch(28% 0.08 153 / 38%), 0 5px 12px -8px oklch(28% 0.08 153 / 20%);
-}
-.depth-page .service-card {
-  box-shadow: 0 7px 0 -3px oklch(100% 0 0 / 7%), 0 14px 22px -18px oklch(8% 0.04 153 / 55%);
-}
-.depth-page .assistance-card {
-  box-shadow: 0 24px 42px -31px oklch(30% 0.075 153 / 36%), 0 5px 12px -9px oklch(30% 0.075 153 / 18%);
-}
-.depth-page .order-card {
-  box-shadow: 0 22px 36px -23px oklch(24% 0.08 153 / 45%), 0 6px 0 -2px oklch(24% 0.08 153 / 17%);
-}
-@keyframes float-depth {
-  0%, 100% { transform: translate3d(0, 0, 28px) rotateZ(0deg); }
-  50% { transform: translate3d(0, -5px, 30px) rotateZ(-1deg); }
-}
+.depth-page .order-card { transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease; }
 
-@media (min-width: 768px) {
-  .depth-page #produits .product-card:nth-child(1) { transform: perspective(1200px) rotateY(2.5deg) rotateX(-.7deg); }
-  .depth-page #produits .product-card:nth-child(2) { transform: perspective(1200px) rotateX(1.4deg) translateY(-7px) translateZ(12px); }
-  .depth-page #produits .product-card:nth-child(3) { transform: perspective(1200px) rotateY(-2.5deg) rotateX(-.7deg); }
-}
+.depth-page .product-card .ph-img { transition: transform 900ms cubic-bezier(.2,.7,.2,1); }
 
 @media (hover: hover) and (pointer: fine) {
-  .depth-page .hero-visual:hover .hero-photo {
-    transform: perspective(1300px) rotateY(-2deg) rotateX(.5deg) translateY(-3px) translateZ(18px);
-    box-shadow: 0 34px 52px -26px oklch(24% 0.08 153 / 48%), 0 14px 22px -16px oklch(24% 0.08 153 / 32%);
-  }
-  .depth-page .product-card:hover {
-    transform: perspective(1200px) rotateY(-1deg) translateY(-7px) translateZ(8px);
-    box-shadow: 0 30px 48px -26px oklch(28% 0.08 153 / 43%), 0 8px 18px -11px oklch(28% 0.08 153 / 23%);
-  }
-  .depth-page .service-card:hover { transform: translateY(-3px) translateZ(5px); }
-  .depth-page .assistance-card:hover { transform: perspective(1200px) rotateY(-1deg) translateY(-3px); }
-}
-
-@media (max-width: 640px) {
-  .depth-page .hero-photo { transform: perspective(1000px) rotateY(-2deg) rotateX(.6deg) translateZ(8px); }
-  .depth-page .hero-visual::before { transform: translate3d(-3px, 8px, -20px) rotateY(3deg) rotateZ(-1.5deg); }
-  .depth-page .product-card { box-shadow: 0 14px 28px -22px oklch(28% 0.08 153 / 33%), 0 4px 10px -8px oklch(28% 0.08 153 / 17%); }
+  .depth-page .product-card:hover .ph-img { transform: scale(1.04); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .depth-page .hero-photo,
-  .depth-page .product-card,
-  .depth-page .service-card,
-  .depth-page .assistance-card,
-  .depth-page .order-card,
-  .depth-page .depth-sticker,
-  .depth-page .hero-visual::before { transform: none !important; animation: none !important; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .depth-page .product-card .ph-img { transform: none !important; }
 }

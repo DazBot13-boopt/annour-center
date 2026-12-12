@@ -52,6 +52,9 @@ export function SiteFooter() {
       <div className="border-t border-white/12">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-5 text-[11px] uppercase tracking-[.18em] text-cream/45 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
           <p>© {new Date().getFullYear()} AN-NOUR CENTER · Godomey, Bénin</p>
+          <Link href="/confidentialite" className="transition-colors hover:text-accent">
+            Politique de confidentialité
+          </Link>
           <p>Fait avec soin, tout près de chez vous</p>
         </div>
       </div>

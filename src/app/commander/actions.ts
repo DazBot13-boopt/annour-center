@@ -1,77 +1,74 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { inTransaction } from "@/lib/db";
+import { listProducts } from "@/lib/catalog";
+import { buildSelectedOrderItems, calculateOrderTotal } from "@/lib/domain";
 
 const orderSchema = z.object({
-  customerName: z.string().trim().min(2, "Votre nom est requis."),
-  phone: z
-    .string()
-    .trim()
-    .min(8, "Numéro de téléphone invalide.")
-    .max(20, "Numéro de téléphone invalide."),
-  note: z.string().trim().max(500).optional(),
+  customerName: z.string().trim().min(2, "Votre nom est requis.").max(120, "Nom trop long."),
+  phone: z.string().trim().min(8, "Numéro de téléphone invalide.").max(20, "Numéro de téléphone invalide."),
+  note: z.string().trim().max(500, "La note doit faire 500 caractères maximum."),
 });
 
 export type OrderFormState =
   | {
       errors?: Record<string, string[]>;
       message?: string;
-      success?: {
-        orderId: string;
-        total: number;
-        whatsappUrl: string;
-      };
+      success?: { orderId: string; total: number; whatsappUrl: string };
     }
   | undefined;
 
 export async function createOrderAction(
-  _prevState: OrderFormState,
+  _previous: OrderFormState,
   formData: FormData,
 ): Promise<OrderFormState> {
   const parsed = orderSchema.safeParse({
     customerName: formData.get("customerName"),
     phone: formData.get("phone"),
-    note: formData.get("note") || undefined,
+    note: String(formData.get("note") ?? ""),
   });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
 
-  if (!parsed.success) {
-    return { errors: parsed.error.flatten().fieldErrors };
-  }
-
-  // Quantités : champs qty_<productId>
-  const products = await prisma.product.findMany({
-    where: { active: true, category: { in: ["YAOURT", "JUS"] } },
-  });
-
-  const items: { name: string; price: number; quantity: number }[] = [];
-  for (const p of products) {
-    const raw = formData.get(`qty_${p.id}`);
-    const qty = raw ? parseInt(String(raw), 10) : 0;
-    if (Number.isFinite(qty) && qty > 0) {
-      items.push({ name: p.name, price: p.price ?? 0, quantity: Math.min(qty, 999) });
-    }
-  }
-
+  const products = await listProducts({ activeOnly: true, orderableOnly: true });
+  const requested: Record<string, unknown> = {};
+  for (const product of products) requested[product.id] = formData.get(`qty_${product.id}`);
+  const items = buildSelectedOrderItems(products, requested);
   if (items.length === 0) {
-    return { message: "Choisissez au moins un produit (quantité supérieure à 0)." };
+    return { message: "Choisissez au moins un produit avec une quantité supérieure à zéro." };
   }
 
-  const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const total = calculateOrderTotal(items);
+  if (!Number.isSafeInteger(total) || total < 0 || total > 2_147_483_647) {
+    return { message: "Le total de la commande est invalide. Vérifiez votre sélection." };
+  }
 
-  const order = await prisma.order.create({
-    data: {
-      customerName: parsed.data.customerName,
-      phone: parsed.data.phone,
-      note: parsed.data.note,
-      total,
-      items: { create: items },
-    },
-  });
+  const orderId = randomUUID();
+  try {
+    await inTransaction(async (connection) => {
+      await connection.execute(
+        `INSERT INTO orders (id, customer_name, phone, note, total, status)
+         VALUES (?, ?, ?, ?, ?, 'NOUVELLE')`,
+        [orderId, parsed.data.customerName, parsed.data.phone, parsed.data.note || null, total],
+      );
+      for (const item of items) {
+        await connection.execute(
+          "INSERT INTO order_items (id, order_id, name, price, quantity) VALUES (?, ?, ?, ?, ?)",
+          [randomUUID(), orderId, item.name, item.price, item.quantity],
+        );
+      }
+    });
+  } catch (error) {
+    const code = typeof error === "object" && error && "code" in error ? String(error.code) : "UNKNOWN";
+    console.error(`[order] Échec d’enregistrement (${code}).`);
+    return { message: "La commande n’a pas pu être enregistrée. Réessayez ou contactez-nous." };
+  }
 
-  const lines = items.map((i) => `• ${i.quantity}× ${i.name} — ${i.price * i.quantity} F`);
+  const ref = orderId.slice(-6).toUpperCase();
+  const lines = items.map((item) => `• ${item.quantity}× ${item.name} — ${item.price * item.quantity} F`);
   const message = [
-    `Bonjour AN-NOUR CENTER, je viens de passer la commande #${order.id.slice(-6)} sur le site :`,
+    `Bonjour AN-NOUR CENTER, je viens de passer la commande #${ref} sur le site :`,
     ...lines,
     `Total : ${total} F`,
     `Nom : ${parsed.data.customerName}`,
@@ -80,7 +77,7 @@ export async function createOrderAction(
 
   return {
     success: {
-      orderId: order.id,
+      orderId,
       total,
       whatsappUrl: `https://wa.me/22997947067?text=${encodeURIComponent(message)}`,
     },

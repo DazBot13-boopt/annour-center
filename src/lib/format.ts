@@ -1,9 +1,12 @@
-export function formatPrice(price: number): string {
-  return `${new Intl.NumberFormat("fr-FR").format(price)} F`;
+export function formatPrice(value: number): string {
+  return `${new Intl.NumberFormat("fr-FR").format(value)} F`;
 }
 
-export const WHATSAPP_NUMBER = "22997947067";
-
-export function whatsappLink(message: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export function formatDate(value: Date | string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  return new Intl.DateTimeFormat("fr-FR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Africa/Porto-Novo",
+  }).format(date);
 }

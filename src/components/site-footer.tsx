@@ -1,43 +1,18 @@
-import { whatsappLink } from "@/lib/format";
-
 export function SiteFooter() {
   return (
-    <footer className="border-t border-brand/10 bg-slate-900 text-white">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 md:grid-cols-3">
+    <footer id="contact" className="bg-brand-deep text-cream">
+      <div className="mx-auto grid max-w-7xl gap-9 px-5 py-12 sm:px-8 md:grid-cols-[1fr_auto] md:items-end lg:px-12">
         <div>
-          <p className="text-lg font-bold">AN-NOUR CENTER</p>
-          <p className="mt-2 text-sm text-white/70">
-            Yaourts artisanaux, jus naturels et services informatiques à
-            Cotonou-Godomey.
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[.2em] text-accent">AN-NOUR CENTER</p>
+          <h2 className="mt-3 max-w-xl text-2xl font-bold leading-tight sm:text-3xl">Le goût du frais, le service de proximité.</h2>
+          <p className="mt-3 text-sm text-cream/70">Cotonou-Godomey · Bénin</p>
         </div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-white/60">
-            Contact
-          </p>
-          <p className="mt-2 text-sm">
-            WhatsApp :{" "}
-            <a
-              href={whatsappLink("Bonjour AN-NOUR CENTER !")}
-              className="underline decoration-accent underline-offset-2"
-            >
-              +229 97 94 70 67
-            </a>
-          </p>
-          <p className="mt-1 text-sm text-white/70">Cotonou-Godomey, Bénin</p>
-        </div>
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-white/60">
-            Horaires
-          </p>
-          <p className="mt-2 text-sm text-white/70">
-            Lundi — Samedi : 7h30 à 19h
-          </p>
+        <div className="flex flex-wrap gap-3">
+          <a href="tel:+22997947067" className="inline-flex min-h-12 items-center rounded-full border border-white/25 px-5 text-sm font-semibold transition hover:bg-white/10">+229 97 94 70 67</a>
+          <a href="https://wa.me/22997947067?text=Bonjour%20AN-NOUR%20CENTER" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center rounded-full bg-accent px-5 text-sm font-bold text-brand-deep transition hover:brightness-105">Écrire sur WhatsApp</a>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/50">
-        © {new Date().getFullYear()} AN-NOUR CENTER — Tous droits réservés
-      </div>
+      <div className="border-t border-white/15 px-5 py-4 text-center text-xs text-cream/55">© AN-NOUR CENTER · Godomey, Bénin</div>
     </footer>
   );
 }

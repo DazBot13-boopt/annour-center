@@ -1,34 +1,32 @@
 import Link from "next/link";
-import { adminLogoutAction } from "./login/actions";
+import type { ReactNode } from "react";
+import { adminLogoutAction } from "@/app/admin/login/actions";
+import { getCurrentAdmin } from "@/lib/auth";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+const links = [
+  ["Commandes", "/admin"],
+  ["Produits", "/admin/produits"],
+  ["Assistance", "/admin/tickets"],
+] as const;
+
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const admin = await getCurrentAdmin();
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-brand/10 bg-brand-deep text-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <p className="font-bold">AN-NOUR · Administration</p>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link href="/admin" className="text-white/85 hover:text-white">
-              Commandes
-            </Link>
-            <Link href="/admin/produits" className="text-white/85 hover:text-white">
-              Produits
-            </Link>
-            <Link href="/admin/tickets" className="text-white/85 hover:text-white">
-              Tickets
-            </Link>
-            <Link href="/" className="text-white/85 hover:text-white">
-              Voir le site
-            </Link>
+    <div className="min-h-screen bg-cream text-brand-deep">
+      {admin && <header className="border-b border-line bg-surface">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <Link href="/admin" className="text-xl font-black tracking-tight">AN-NOUR CENTER <span className="text-brand">· Administration</span></Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <nav aria-label="Navigation administration" className="flex flex-wrap gap-1">
+              {links.map(([label, href]) => <Link key={href} href={href} className="rounded-full px-3 py-2 text-sm font-semibold text-muted transition hover:bg-cream hover:text-brand-deep">{label}</Link>)}
+            </nav>
             <form action={adminLogoutAction}>
-              <button type="submit" className="rounded-full border border-white/30 px-3 py-1 text-xs hover:bg-white/10">
-                Déconnexion
-              </button>
+              <button type="submit" className="min-h-10 rounded-full border border-line px-4 text-sm font-bold text-brand-deep hover:border-brand hover:text-brand">Déconnexion</button>
             </form>
-          </nav>
+          </div>
         </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+      </header>}
+      {children}
     </div>
   );
 }

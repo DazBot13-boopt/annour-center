@@ -1,47 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import { adminLoginAction } from "./actions";
+import { adminLoginAction } from "@/app/admin/login/actions";
 
-export function LoginForm() {
+export default function LoginForm() {
   const [state, action, pending] = useActionState(adminLoginAction, undefined);
-
-  return (
-    <form action={action} className="space-y-4">
-      <div>
-        <label htmlFor="email" className="block text-sm font-medium">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          className="mt-1 w-full rounded-lg border border-brand/30 px-3 py-2"
-        />
-      </div>
-      <div>
-        <label htmlFor="password" className="block text-sm font-medium">
-          Mot de passe
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="mt-1 w-full rounded-lg border border-brand/30 px-3 py-2"
-        />
-      </div>
-      {state?.message && <p className="text-sm text-red-600">{state.message}</p>}
-      <button
-        type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-brand px-4 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-brand-deep"
-      >
-        {pending ? "Connexion…" : "Se connecter"}
-      </button>
-    </form>
-  );
+  return <form action={action} className="mt-6 space-y-5">
+    <div><label htmlFor="email" className="block text-sm font-semibold text-brand-deep">Adresse e-mail</label><input id="email" name="email" type="email" autoComplete="username" required maxLength={254} className="mt-1 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-brand-deep outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" /></div>
+    <div><label htmlFor="password" className="block text-sm font-semibold text-brand-deep">Mot de passe</label><input id="password" name="password" type="password" autoComplete="current-password" required maxLength={1024} className="mt-1 min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-brand-deep outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" /></div>
+    {state?.message && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-medium text-red-800">{state.message}</p>}
+    <button type="submit" disabled={pending} className="min-h-12 w-full rounded-full bg-brand px-5 font-bold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">{pending ? "Connexion…" : "Se connecter"}</button>
+  </form>;
 }

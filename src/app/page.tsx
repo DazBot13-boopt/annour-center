@@ -1,348 +1,220 @@
+import Image from "next/image";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-import { formatPrice, whatsappLink } from "@/lib/format";
-import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { listProducts, productImageSrc } from "@/lib/catalog";
+import { formatPrice } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-function ProductCard({
-  name,
-  description,
-  price,
-  unit,
-  image,
-}: {
-  name: string;
-  description: string | null;
-  price: number | null;
-  unit: string | null;
-  image: string | null;
-}) {
-  return (
-    <div className="tilt-card group overflow-hidden rounded-2xl border border-brand/10 bg-white shadow-sm">
-      {image && (
-        <div className="aspect-[4/3] overflow-hidden bg-brand/5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/img/${image}`}
-            alt={name}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-          />
-        </div>
-      )}
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-semibold leading-snug">{name}</h3>
-          {price != null && (
-            <p className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 text-sm font-bold text-brand-deep">
-              {formatPrice(price)}
-              {unit ? <span className="text-xs font-medium text-foreground/50"> /{unit}</span> : null}
-            </p>
-          )}
-        </div>
-        {description && (
-          <p className="mt-1.5 text-sm text-foreground/60">{description}</p>
-        )}
-        <Link
-          href="/commander"
-          className="mt-3 inline-block rounded-full border border-brand/30 px-4 py-1.5 text-sm font-medium text-brand transition hover:bg-brand hover:text-white"
-        >
-          Commander
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-const IT_SERVICES = [
-  {
-    title: "Administration réseau informatique",
-    description:
-      "Gestion et supervision de votre réseau d'entreprise : serveurs, postes, sécurité et sauvegardes.",
-    icon: "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01",
-  },
-  {
-    title: "Installation & maintenance des ordinateurs",
-    description:
-      "Installation, configuration et maintenance de vos ordinateurs : systèmes, logiciels, dépannage rapide.",
-    icon: "M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z",
-  },
-  {
-    title: "Câblage réseaux",
-    description:
-      "Câblage structuré de vos bureaux : prises RJ45, baies de brassage, tests et certification des lignes.",
-    icon: "M13 10V3L4 14h7v7l9-11h-7z",
-  },
-  {
-    title: "Sage 100 Saari",
-    description:
-      "Installation, paramétrage et assistance sur Sage 100 : comptabilité, facturation et gestion commerciale.",
-    icon: "M9 7h6m-5 4h4m5-9H5a2 2 0 00-2 2v16l4-3h12a2 2 0 002-2V4a2 2 0 00-2-2z",
-  },
-  {
-    title: "Carte CIP renouvelable",
-    description:
-      "Accompagnement pour le renouvellement de votre carte d'identité personnelle (CIP) : dossier et démarches.",
-    icon: "M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2",
-  },
-  {
-    title: "Paiement SBEE / SONEB en ligne",
-    description:
-      "Payez vos factures SBEE, SONEB et autres services en ligne directement chez nous — reçu immédiat.",
-    icon: "M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z",
-  },
+const services = [
+  "Administration réseau & sécurité",
+  "Installation et maintenance PC",
+  "Câblage réseau structuré",
+  "Sage 100 Saari",
+  "Renouvellement de carte CIP",
+  "Paiement SBEE / SONEB",
 ];
 
+function Arrow() {
+  return <span aria-hidden="true" className="text-lg leading-none">↗</span>;
+}
+
 export default async function HomePage() {
-  const products = await prisma.product.findMany({
-    where: { active: true },
-    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-  });
-  const yaourts = products.filter((p) => p.category === "YAOURT");
-  const jus = products.filter((p) => p.category === "JUS");
+  const products = await listProducts({ activeOnly: true, orderableOnly: true });
+  const featured = [
+    products.find((product) => product.category === "YAOURT"),
+    products.find((product) => product.category === "JUS"),
+    products.find((product) => product.category === "JUS" && product.name !== products.find((item) => item.category === "JUS")?.name),
+  ].filter((product, index, array) => product && array.findIndex((candidate) => candidate?.id === product.id) === index);
+  const startingPrice = products.reduce<number | null>((min, product) =>
+    product.price === null ? min : min === null ? product.price : Math.min(min, product.price), null);
 
   return (
     <>
       <SiteHeader />
-
-      {/* HERO */}
-      <section className="animated-gradient relative overflow-hidden text-white">
-        <div className="blob-drift pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent/25 blur-3xl" />
-        <div className="blob-drift-2 pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-fuchsia-400/20 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
-          <div>
-            <p className="fade-up inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-widest">
-              Cotonou-Godomey · Bénin
-            </p>
-            <h1 className="fade-up fade-up-1 mt-4 text-4xl font-extrabold leading-tight md:text-5xl">
-              Yaourts artisanaux & jus 100% naturels
-            </h1>
-            <p className="fade-up fade-up-2 mt-4 max-w-lg text-lg text-white/85">
-              Préparés chaque jour avec des ingrédients frais, sans
-              conservateurs. Livraison partout à Cotonou — commandez sur
-              WhatsApp en 2 minutes.
-            </p>
-            <div className="fade-up fade-up-3 mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/commander"
-                className="rounded-full bg-accent px-6 py-3 font-bold text-brand-deep shadow-lg transition hover:brightness-105"
-              >
-                Commander maintenant
-              </Link>
-              <a
-                href="#informatique"
-                className="rounded-full border border-white/40 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
-              >
-                Services informatiques
-              </a>
-            </div>
-          </div>
-          <div className="fade-up fade-up-2 relative hidden md:block">
-            <div className="float-soft overflow-hidden rounded-3xl border-4 border-white/20 shadow-2xl">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/img/img-yaourt.jpg"
-                alt="Yaourt artisanal AN-NOUR"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-5 -left-5 rounded-2xl bg-white px-4 py-3 text-foreground shadow-xl">
-              <p className="text-xs font-medium text-foreground/60">À partir de</p>
-              <p className="text-xl font-extrabold text-brand">150 F</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* YAOURTS */}
-      <section id="yaourts" className="mx-auto max-w-6xl px-4 py-16">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-accent">
-              Nos yaourts
-            </p>
-            <h2 className="mt-1 text-3xl font-extrabold text-brand-deep">
-              Crémeux, frais, faits maison
-            </h2>
-          </div>
-        </div>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {yaourts.map((p) => (
-            <ProductCard key={p.id} {...p} />
-          ))}
-        </div>
-      </section>
-
-      {/* JUS */}
-      <section id="jus" className="border-y border-brand/10 bg-cream">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <p className="text-sm font-bold uppercase tracking-widest text-accent">
-            Nos jus naturels
-          </p>
-          <h2 className="mt-1 text-3xl font-extrabold text-brand-deep">
-            Bissap, tamarin, gingembre, fruits frais
-          </h2>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {jus.map((p) => (
-              <ProductCard key={p.id} {...p} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* INFORMATIQUE */}
-      <section id="informatique" className="mx-auto max-w-6xl px-4 py-16">
-        <p className="text-sm font-bold uppercase tracking-widest text-accent">
-          Services informatiques
-        </p>
-        <h2 className="mt-1 text-3xl font-extrabold text-brand-deep">
-          Votre partenaire technique à Godomey
-        </h2>
-        <p className="mt-3 max-w-2xl text-foreground/70">
-          En plus de nos produits artisanaux, AN-NOUR CENTER vous accompagne
-          dans tous vos besoins informatiques — pour les entreprises comme
-          pour les particuliers.
-        </p>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {IT_SERVICES.map((s) => (
-            <div
-              key={s.title}
-              className="tilt-card rounded-2xl border border-brand/10 bg-white p-5 shadow-sm"
-            >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                <svg
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d={s.icon} />
-                </svg>
+      <main className="home-page depth-page">
+        <section className="relative isolate overflow-hidden bg-cream">
+          <div className="absolute -left-36 top-16 -z-10 size-80 rounded-full bg-brand-soft/70 blur-3xl" />
+          <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-14 pt-11 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[.95fr_1.05fr] lg:gap-20 lg:px-12 lg:py-20">
+            <div className="motion-rise order-2 lg:order-1">
+              <p className="inline-flex items-center gap-2 rounded-full border border-brand/15 bg-surface px-3.5 py-2 text-[11px] font-bold uppercase tracking-[.14em] text-brand">
+                <span className="size-1.5 rounded-full bg-accent" /> Cotonou-Godomey · Bénin
+              </p>
+              <h1 className="mt-6 max-w-2xl text-[clamp(2.85rem,6.5vw,5.6rem)] font-black leading-[.99] tracking-[-.055em] text-brand-deep">
+                Du bon, du frais,<br />
+                <span className="relative inline-block text-brand">
+                  tout près.
+                  <svg className="absolute -bottom-2 left-1 h-3 w-[91%] text-accent" viewBox="0 0 260 14" fill="none" aria-hidden="true">
+                    <path d="M4 9.5C62 2.5 166 1.5 255 6" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                  </svg>
+                </span>
+              </h1>
+              <p className="mt-6 max-w-lg text-base leading-7 text-muted sm:text-lg sm:leading-8">
+                Yaourts artisanaux et jus naturels préparés avec soin au cœur de Godomey. Et pour vos besoins informatiques, un vrai service de proximité.
+              </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a href="#produits" className="inline-flex min-h-12 items-center gap-3 rounded-full bg-brand px-6 text-sm font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-brand-deep">
+                  Découvrir nos produits <Arrow />
+                </a>
+                <Link href="/commander" className="inline-flex min-h-12 items-center gap-2 rounded-full px-4 text-sm font-bold text-brand-deep transition hover:bg-brand-soft">
+                  Commander <span aria-hidden="true">→</span>
+                </Link>
               </div>
-              <h3 className="mt-3 font-semibold">{s.title}</h3>
-              <p className="mt-1.5 text-sm text-foreground/60">{s.description}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-8 rounded-2xl bg-brand/5 p-5 text-sm text-foreground/75">
-          <strong className="text-brand-deep">Besoin d&apos;un service ?</strong>{" "}
-          Contactez-nous sur WhatsApp pour un devis gratuit :{" "}
-          <a
-            href={whatsappLink(
-              "Bonjour AN-NOUR CENTER, je souhaite un devis pour un service informatique.",
-            )}
-            className="font-semibold text-brand underline underline-offset-2"
-          >
-            +229 97 94 70 67
-          </a>
-        </div>
-      </section>
-
-
-      {/* ASSISTANCE */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-brand-deep text-white">
-        <div className="blob-drift pointer-events-none absolute -right-20 top-0 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-16 md:grid-cols-2">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-accent">
-              Assistance informatique
-            </p>
-            <h2 className="mt-1 text-3xl font-extrabold">
-              Un problème avec votre PC ? On vous rappelle.
-            </h2>
-            <p className="mt-3 text-white/75">
-              Écran bleu, PC lent, virus, réseau capricieux ? Créez un ticket
-              en 1 minute, joignez une capture d&apos;écran — un technicien
-              vous rappelle directement sur WhatsApp.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/assistance"
-                className="rounded-full bg-accent px-6 py-3 font-bold text-slate-900 shadow-lg transition hover:brightness-105"
-              >
-                Créer un ticket
-              </Link>
-            </div>
-          </div>
-          <div className="grid gap-3">
-            {[
-              { icon: "📸", text: "Capture d'écran du problème" },
-              { icon: "🎫", text: "Ticket créé en 1 minute" },
-              { icon: "📞", text: "Rappel WhatsApp par un technicien" },
-            ].map((f, i) => (
-              <div
-                key={f.text}
-                className={`fade-up fade-up-${i + 1} flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur`}
-              >
-                <span className="text-2xl">{f.icon}</span>
-                <span className="font-medium">{f.text}</span>
+              <div className="mt-9 text-sm font-semibold text-muted">
+                Un accueil chaleureux, chaque jour.
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+            </div>
 
-      {/* COMMENT COMMANDER */}
-      <section id="contact" className="border-t border-brand/10 bg-gradient-to-b from-cream to-background">
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <h2 className="text-center text-3xl font-extrabold text-brand-deep">
-            Commander en 3 étapes
-          </h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {[
-              {
-                n: "1",
-                title: "Choisissez vos produits",
-                text: "Remplissez le bon de commande en ligne : yaourts, jus, quantités.",
-              },
-              {
-                n: "2",
-                title: "Confirmez sur WhatsApp",
-                text: "Votre commande est transmise directement — réponse en quelques minutes.",
-              },
-              {
-                n: "3",
-                title: "Recevez votre livraison",
-                text: "Livraison partout à Cotonou. Paiement à la livraison ou par Mobile Money.",
-              },
-            ].map((step) => (
-              <div
-                key={step.n}
-                className="rounded-2xl border border-brand/10 bg-white p-6 text-center shadow-sm"
-              >
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand text-xl font-extrabold text-white">
-                  {step.n}
+            <div className="motion-rise-delay order-1 mx-auto w-full max-w-xl lg:order-2 lg:max-w-none hero-visual">
+              <div className="relative">
+                <div className="absolute -right-5 -top-5 size-28 rounded-full border border-accent/60 sm:-right-7 sm:-top-7 sm:size-36" />
+                <div className="hero-photo relative aspect-[1.08/1] overflow-hidden rounded-panel bg-cream-deep shadow-soft sm:aspect-[1.18/1]">
+                  <Image src="/img/img-yaourt.jpg" alt="Yaourts artisanaux préparés par AN-NOUR CENTER" fill priority sizes="(max-width: 1024px) 92vw, 48vw" className="object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-deep/35 via-transparent to-transparent" />
+                  <div className="absolute left-5 top-5 rounded-full bg-surface/90 px-4 py-2 text-xs font-bold text-brand-deep shadow-sm backdrop-blur sm:left-7 sm:top-7">Préparé avec soin</div>
+                  <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 sm:bottom-7 sm:left-7 sm:right-7">
+                    <div className="text-white drop-shadow-sm">
+                      <p className="text-xs font-semibold uppercase tracking-[.16em] text-white/80">La fraîcheur du jour</p>
+                      <p className="mt-1 text-xl font-bold sm:text-2xl">Un plaisir tout simple.</p>
+                    </div>
+                    <div className="depth-price shrink-0 rounded-2xl bg-accent px-4 py-3 text-brand-deep shadow-lg">
+                      <p className="text-[10px] font-bold uppercase tracking-[.12em]">Dès</p>
+                      <p className="text-xl font-black leading-none">{startingPrice === null ? "Sur demande" : formatPrice(startingPrice)}</p>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="mt-4 font-bold">{step.title}</h3>
-                <p className="mt-2 text-sm text-foreground/60">{step.text}</p>
+                <div className="depth-sticker absolute -bottom-5 -left-2 hidden items-center gap-3 rounded-2xl border border-line/70 bg-surface px-4 py-3 shadow-soft sm:flex lg:-left-7">
+                  <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" className="size-5"><path d="M12 3.5c3.4 4.1 5.3 6.6 5.3 10a5.3 5.3 0 1 1-10.6 0c0-3.4 1.9-5.9 5.3-10Z" stroke="currentColor" strokeWidth="1.7"/><path d="M9.2 14.2c.3 1.3 1.1 2 2.3 2.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+                  </span>
+                  <span><span className="block text-xs font-bold text-brand-deep">Ingrédients frais</span><span className="mt-0.5 block text-[11px] text-muted">Le goût, sans détour.</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Nos engagements" className="border-y border-line/60 bg-surface">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-line/70 px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8 lg:px-12">
+            {[
+              { title: "Fait avec soin", note: "Des recettes généreuses" },
+              { title: "Tout près de vous", note: "À Cotonou-Godomey" },
+              { title: "Service humain", note: "On vous accompagne" },
+            ].map((item, index) => (
+              <div key={item.title} className="flex items-center gap-3 py-4 sm:justify-center sm:py-5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-black text-brand">0{index + 1}</span>
+                <span><span className="block text-sm font-bold text-brand-deep">{item.title}</span><span className="mt-0.5 block text-xs text-muted">{item.note}</span></span>
               </div>
             ))}
           </div>
-          <div className="mt-10 text-center">
-            <Link
-              href="/commander"
-              className="inline-block rounded-full bg-brand px-8 py-3.5 font-bold text-white shadow-lg transition hover:bg-brand-deep"
-            >
-              Passer ma commande
-            </Link>
+        </section>
+
+        <section id="produits" className="scroll-mt-28 py-16 sm:py-24">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[.2em] text-brand">Le comptoir gourmand</p>
+                <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-[-.04em] text-brand-deep sm:text-4xl">La fraîcheur a ses petites habitudes.</h2>
+              </div>
+              <p className="max-w-sm text-sm leading-6 text-muted">Des produits maison, des ingrédients choisis et des saveurs qui font du bien.</p>
+            </div>
+            {featured.length > 0 ? (
+              <div className="mt-9 grid gap-5 md:grid-cols-3">
+                {featured.map((product, index) => {
+                  if (!product) return null;
+                  const image = productImageSrc(product.image);
+                  return (
+                    <article key={product.id} className="product-card group overflow-hidden rounded-card border border-line/70 bg-surface shadow-soft transition duration-300 hover:-translate-y-1">
+                      <div className={`relative aspect-[1.25/1] overflow-hidden ${index === 0 ? "bg-brand-soft" : "bg-cream-deep"}`}>
+                        {image ? <Image src={image} alt={product.name} fill sizes="(max-width: 768px) 94vw, 31vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" /> : <div className="grid size-full place-items-center text-sm font-semibold text-muted">Photo à ajouter</div>}
+                        <span className="absolute left-4 top-4 rounded-full bg-surface/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.13em] text-brand-deep backdrop-blur">{product.category === "YAOURT" ? "Yaourt maison" : "Jus naturel"}</span>
+                      </div>
+                      <div className="p-5 sm:p-6">
+                        <div className="flex items-start justify-between gap-4">
+                          <div>
+                            <h3 className="text-lg font-bold tracking-tight text-brand-deep">{product.name}</h3>
+                            <p className="mt-2 text-sm leading-6 text-muted">{product.description ?? "Préparé avec soin à Godomey."}</p>
+                          </div>
+                          <span className="mt-1 text-xl text-brand" aria-hidden="true">↗</span>
+                        </div>
+                        <div className="mt-5 flex items-center justify-between gap-3">
+                          <p className="text-sm font-bold text-brand-deep">{product.price === null ? "Prix sur demande" : `${formatPrice(product.price)}${product.unit ? ` / ${product.unit}` : ""}`}</p>
+                          <Link href={`/commander?productId=${encodeURIComponent(product.id)}`} className="text-sm font-bold text-brand hover:text-brand-deep">Choisir <span aria-hidden="true">→</span></Link>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-9 rounded-3xl border border-line bg-surface p-8 text-center text-sm leading-6 text-muted">Le catalogue est en cours de mise à jour. Appelez-nous pour connaître les produits du jour.</p>
+            )}
+            <div className="mt-7 text-center">
+              <Link href="/commander" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-brand/25 bg-surface px-6 text-sm font-bold text-brand-deep transition hover:bg-brand-soft">Voir le catalogue et commander <Arrow /></Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
+        <section id="informatique" className="scroll-mt-24 overflow-hidden bg-brand-deep text-cream">
+          <div className="mx-auto grid max-w-7xl gap-9 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[.85fr_1.15fr] lg:gap-16 lg:px-12">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[.2em] text-accent">Au-delà du comptoir</p>
+              <h2 className="mt-4 max-w-lg text-3xl font-black leading-tight tracking-[-.04em] sm:text-4xl">Un coup de main pour votre informatique.</h2>
+              <p className="mt-4 max-w-md text-sm leading-7 text-cream/70 sm:text-base">Pour les entreprises et les particuliers, l’équipe AN-NOUR CENTER vous accompagne avec des solutions pratiques et un contact direct.</p>
+              <a href="tel:+22997947067" className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-full bg-accent px-6 text-sm font-bold text-brand-deep transition hover:brightness-105">Parler à un technicien <Arrow /></a>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {services.map((service, index) => (
+                <div key={service} className="service-card flex min-h-[72px] items-center gap-4 rounded-2xl border border-white/15 bg-white/[.055] px-4 py-4 transition-colors hover:bg-white/[.1]">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-xs font-black text-accent">0{index + 1}</span>
+                  <span className="text-sm font-semibold leading-5 text-cream/90">{service}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="assistance" className="scroll-mt-24 py-16 sm:py-24">
+          <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 md:grid-cols-[1fr_.9fr] md:items-center lg:gap-20 lg:px-12">
+            <div className="max-w-xl">
+              <p className="text-xs font-black uppercase tracking-[.2em] text-brand">Toujours là pour vous</p>
+              <h2 className="mt-3 text-3xl font-black tracking-[-.04em] text-brand-deep sm:text-4xl">Un souci avec votre PC ? Parlons-en.</h2>
+              <p className="mt-4 text-sm leading-7 text-muted sm:text-base">Écran bleu, ordinateur lent, réseau capricieux ? Décrivez-nous le problème et un technicien vous rappelle sur WhatsApp.</p>
+              <Link href="/assistance" className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full border border-brand/25 bg-surface px-6 text-sm font-bold text-brand-deep transition hover:border-brand hover:bg-brand-soft">Ouvrir une demande d’assistance <Arrow /></Link>
+            </div>
+            <div className="assistance-card rounded-panel border border-line/70 bg-surface p-5 shadow-soft sm:p-7">
+              <p className="text-xs font-black uppercase tracking-[.16em] text-muted">Comment ça se passe</p>
+              <div className="mt-6 space-y-5">
+                {[
+                  ["01", "Décrivez le problème", "Quelques mots suffisent pour commencer."],
+                  ["02", "Ajoutez une capture", "PNG, JPEG, WebP ou GIF si vous en avez une."],
+                  ["03", "On vous rappelle", "Un technicien vous répond directement."],
+                ].map(([number, title, text]) => (
+                  <div key={number} className="flex gap-4">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-xs font-black text-brand">{number}</span>
+                    <div><h3 className="text-sm font-bold text-brand-deep">{title}</h3><p className="mt-1 text-xs leading-5 text-muted">{text}</p></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="commande" className="scroll-mt-24 bg-cream-deep/70 py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+            <div className="order-card flex flex-col gap-6 rounded-panel bg-brand px-6 py-8 text-white shadow-soft sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-[.18em] text-accent">À vous de choisir</p>
+                <h2 className="mt-2 text-2xl font-black tracking-[-.03em] sm:text-3xl">Les produits du jour, prêts à commander.</h2>
+                <p className="mt-2 text-sm leading-6 text-white/75">Composez votre commande en quelques étapes, puis confirmez-la avec notre équipe sur WhatsApp.</p>
+              </div>
+              <Link href="/commander" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-accent px-6 text-sm font-bold text-brand-deep transition hover:brightness-105">Passer commande <Arrow /></Link>
+            </div>
+          </div>
+        </section>
+      </main>
       <SiteFooter />
-
-      {/* Bouton WhatsApp flottant */}
-      <a
-        href={whatsappLink("Bonjour AN-NOUR CENTER, je voudrais passer une commande.")}
-        aria-label="Commander sur WhatsApp"
-        className="pulse-ring fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-xl transition hover:scale-110"
-      >
-        <svg className="h-7 w-7 fill-white" viewBox="0 0 24 24">
-          <path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.07-.12-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 01-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 01-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 019.88 9.89c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0012.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 005.68 1.44c6.56 0 11.9-5.33 11.9-11.9 0-3.18-1.24-6.16-3.48-8.4" />
-        </svg>
-      </a>
     </>
   );
 }

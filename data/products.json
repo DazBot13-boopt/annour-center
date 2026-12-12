@@ -1,0 +1,14 @@
+[
+  {"name":"Yaourt nature — petit pot","price":300,"unit":"pot","category":"YAOURT","image":"img-yaourt.jpg","sortOrder":1,"description":"Crémeux et doux, préparé chaque jour avec du lait frais."},
+  {"name":"Yaourt nature — grand pot","price":800,"unit":"pot","category":"YAOURT","image":"img-yaourt.jpg","sortOrder":2,"description":"Le format familial du yaourt maison."},
+  {"name":"Yaourt baobab","price":500,"unit":"pot","category":"YAOURT","image":"img-baobab.jpg","sortOrder":3,"description":"Le goût unique du fruit de baobab, riche en vitamines."},
+  {"name":"Yaourt à la vanille","price":2300,"category":"YAOURT","image":"img-parfums.jpg","sortOrder":4,"description":"Douceur vanillée, grand format."},
+  {"name":"Yaourt au chocolat","price":2300,"category":"YAOURT","image":"img-parfums.jpg","sortOrder":5,"description":"Pour les amateurs de chocolat, grand format."},
+  {"name":"Yaourt fraise","price":2500,"category":"YAOURT","image":"img-parfums.jpg","sortOrder":6,"description":"Fraise fraîche, grand format."},
+  {"name":"Jus de bissap","price":150,"unit":"petit format","category":"JUS","image":"img-jus-rouges.jpg","sortOrder":1,"description":"L'hibiscus glacé, rafraîchissant et naturel."},
+  {"name":"Jus d'ananas — petit format","price":150,"category":"JUS","image":"img-jus-frais.jpg","sortOrder":2,"description":"Ananas frais pressé du jour."},
+  {"name":"Jus de tamarin","price":200,"unit":"petit format","category":"JUS","image":"img-jus-rouges.jpg","sortOrder":3,"description":"Acidulé et désaltérant."},
+  {"name":"Jus d'ananas — grand format","price":350,"category":"JUS","image":"img-jus-frais.jpg","sortOrder":4,"description":"Le grand format pour les vrais amateurs."},
+  {"name":"Jus de menthe","price":350,"unit":"grand format","category":"JUS","image":"img-jus-frais.jpg","sortOrder":5,"description":"Fraîcheur intense, 100% naturelle."},
+  {"name":"Jus d'orange","price":350,"unit":"grand format","category":"JUS","image":"img-jus-frais.jpg","sortOrder":6,"description":"Oranges pressées chaque matin."}
+]

@@ -1,109 +1,75 @@
-import { prisma } from "@/lib/prisma";
+import Image from "next/image";
 import { requireAdmin } from "@/lib/auth";
-import { updateTicketStatusAction } from "./actions";
+import { selectRows } from "@/lib/db";
+import { formatDate } from "@/lib/format";
+import { TICKET_STATUSES, type TicketStatus } from "@/lib/domain";
+import { updateTicketStatusAction } from "@/app/admin/actions";
 
-export const dynamic = "force-dynamic";
-
-const STATUS_STYLES: Record<string, string> = {
-  OUVERT: "bg-amber-100 text-amber-800",
-  EN_COURS: "bg-blue-100 text-blue-800",
-  RESOLU: "bg-emerald-100 text-emerald-800",
+type TicketRow = {
+  id: string;
+  name: string;
+  phone: string;
+  category: string | null;
+  description: string;
+  has_screenshot: number;
+  status: TicketStatus;
+  created_at: Date;
 };
+const statusNames: Record<TicketStatus, string> = { OUVERT: "Ouvert", EN_COURS: "En cours", RESOLU: "Résolu" };
 
-function waNumber(phone: string): string {
-  let digits = phone.replace(/\D/g, "");
-  if (digits.startsWith("229")) return digits;
-  if (digits.startsWith("01")) digits = digits.slice(2);
-  return `229${digits}`;
-}
-
-export default async function AdminTicketsPage() {
+export default async function TicketsPage() {
   await requireAdmin();
-  const tickets = await prisma.ticket.findMany({
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
-  const openCount = tickets.filter((t) => t.status === "OUVERT").length;
-
+  const tickets = await selectRows<TicketRow>(
+    `SELECT id, name, phone, category, description, screenshot IS NOT NULL AS has_screenshot, status, created_at
+     FROM tickets ORDER BY created_at DESC LIMIT 100`,
+  );
   return (
-    <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-brand-deep">Tickets assistance</h1>
-        {openCount > 0 && (
-          <span className="rounded-full bg-accent/20 px-3 py-1 text-sm font-semibold text-brand-deep">
-            {openCount} ouvert{openCount > 1 ? "s" : ""}
-          </span>
-        )}
+    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mb-7">
+        <p className="text-sm font-semibold text-muted">Demandes reçues</p>
+        <h1 className="mt-1 text-3xl font-black tracking-tight sm:text-4xl">Assistance</h1>
+        <p className="mt-2 text-sm text-muted">{tickets.length} demande{tickets.length === 1 ? "" : "s"} récente{tickets.length === 1 ? "" : "s"} (maximum 100)</p>
       </div>
-
       {tickets.length === 0 ? (
-        <p className="mt-8 rounded-xl border border-brand/15 bg-white p-6 text-center text-foreground/60">
-          Aucun ticket pour le moment.
-        </p>
+        <section className="rounded-panel border border-line bg-surface p-8 text-center shadow-soft">
+          <h2 className="text-lg font-bold">Aucun ticket pour le moment</h2>
+          <p className="mt-2 text-sm text-muted">Les demandes d’assistance apparaîtront ici.</p>
+        </section>
       ) : (
-        <div className="mt-6 space-y-4">
+        <div className="space-y-4">
           {tickets.map((ticket) => (
-            <div key={ticket.id} className="rounded-xl border border-brand/15 bg-white p-5 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="font-semibold">
-                    {ticket.name}
-                    {ticket.category && (
-                      <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand-deep">
-                        {ticket.category}
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-sm text-foreground/60">
-                    {ticket.createdAt.toLocaleString("fr-FR")} · #{ticket.id.slice(-6)}
-                  </p>
+            <article key={ticket.id} className="rounded-panel border border-line/70 bg-surface p-5 shadow-soft sm:p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-lg font-black">{ticket.category || "Assistance"}</h2>
+                    <span className="rounded-full bg-cream px-3 py-1 text-xs font-bold">{statusNames[ticket.status]}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-muted">{formatDate(ticket.created_at)}</p>
+                  <p className="mt-3 font-semibold">{ticket.name} · <a className="text-brand underline-offset-2 hover:underline" href={`tel:${ticket.phone}`}>{ticket.phone}</a></p>
+                  <p className="mt-3 whitespace-pre-wrap text-sm leading-6">{ticket.description}</p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={`https://wa.me/${waNumber(ticket.phone)}?text=${encodeURIComponent(`Bonjour ${ticket.name}, ici AN-NOUR CENTER — je vous rappelle au sujet de votre ticket #${ticket.id.slice(-6)} (${ticket.category ?? "assistance"}).`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-[#25D366] px-3.5 py-1.5 text-xs font-bold text-white hover:brightness-105"
-                  >
-                    Rappeler sur WhatsApp
-                  </a>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS_STYLES[ticket.status] ?? "bg-gray-100"}`}>
-                    {ticket.status}
-                  </span>
-                  <form action={updateTicketStatusAction} className="flex items-center gap-1">
-                    <input type="hidden" name="ticketId" value={ticket.id} />
-                    <select name="status" defaultValue={ticket.status} className="rounded-lg border border-brand/30 px-2 py-1 text-xs">
-                      <option value="OUVERT">Ouvert</option>
-                      <option value="EN_COURS">En cours</option>
-                      <option value="RESOLU">Résolu</option>
-                    </select>
-                    <button type="submit" className="rounded-lg bg-brand px-2.5 py-1 text-xs font-semibold text-white">
-                      OK
-                    </button>
-                  </form>
-                </div>
+                <form action={updateTicketStatusAction} className="flex shrink-0 items-center gap-2">
+                  <input type="hidden" name="ticketId" value={ticket.id} />
+                  <label htmlFor={`ticket-status-${ticket.id}`} className="sr-only">Statut du ticket de {ticket.name}</label>
+                  <select id={`ticket-status-${ticket.id}`} name="status" defaultValue={ticket.status} className="min-h-10 rounded-xl border border-line bg-surface px-3 text-sm">
+                    {TICKET_STATUSES.map((status) => <option key={status} value={status}>{statusNames[status]}</option>)}
+                  </select>
+                  <button className="min-h-10 rounded-full bg-brand px-4 text-sm font-bold text-white hover:brightness-110">Enregistrer</button>
+                </form>
               </div>
-              <p className="mt-3 whitespace-pre-wrap rounded-lg bg-brand/5 px-3 py-2 text-sm text-foreground/80">
-                {ticket.description}
-              </p>
-              {ticket.screenshot && ticket.screenshotMime && (
-                <details className="mt-3">
-                  <summary className="cursor-pointer text-sm font-medium text-brand">
-                    Voir la capture d&apos;écran
-                  </summary>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={`data:${ticket.screenshotMime};base64,${ticket.screenshot}`}
-                    alt={`Capture envoyée par ${ticket.name}`}
-                    className="mt-2 max-w-full rounded-lg border border-brand/20"
-                  />
-                </details>
-              )}
-              <p className="mt-2 text-sm text-foreground/60">Tél : {ticket.phone}</p>
-            </div>
+              {ticket.has_screenshot ? (
+                <figure className="mt-5 border-t border-line pt-4">
+                  <figcaption className="mb-2 text-sm font-bold">Capture jointe</figcaption>
+                  <a href={`/admin/tickets/${encodeURIComponent(ticket.id)}/capture`} target="_blank" rel="noreferrer" className="inline-block">
+                    <Image unoptimized src={`/admin/tickets/${encodeURIComponent(ticket.id)}/capture`} alt={`Capture fournie par ${ticket.name}`} width={960} height={720} loading="lazy" className="max-h-96 max-w-full rounded-xl border border-line object-contain" />
+                  </a>
+                </figure>
+              ) : null}
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }
